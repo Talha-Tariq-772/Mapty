@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <link rel="shortcut icon" type="image/png" href="icon.png" />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="style.css" />
+
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.6.0/dist/leaflet.css"
+      integrity="sha512-xwE/Az9zrjBIphAcBb3F6JVqxf46+CDLwfLMHloNu6KEQCAWi6HcDUbeOfBIptF7tcCzusKFjFw2yuvEpDL9wQ=="
+      crossorigin=""
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+    />
+    <script
+      defer
+      src="https://unpkg.com/leaflet@1.6.0/dist/leaflet.js"
+      integrity="sha512-gZwIG9x3wUXg2hdXF6+rVkLF/0Vi9U8D2Ntg4Ga5I5BZpVkVxlJWbSQtXPSiUTtC0TjtGOmxa1AJPuV0CPthew=="
+      crossorigin=""
+    ></script>
+    <script
+      defer
+      src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"
+    ></script>
+
+    <script defer src="script.js"></script>
+    <title>mapty // Map your workouts</title>
+  </head>
+  <body>
+    <aside class="sidebar" aria-labelledby="app-title">
+      <header class="sidebar__header">
+        <h1 class="visually-hidden" id="app-title">Mapty workout dashboard</h1>
+        <div class="sidebar__brand">
+          <img src="logo.png" alt="Mapty logo" class="logo" />
+          <div class="sidebar__intro">
+            <p class="sidebar__eyebrow">Performance dashboard</p>
+            <p class="sidebar__tagline">Map your workouts</p>
+          </div>
+        </div>
+      </header>
+
+      <section
+        class="sidebar__section sidebar__section--controls"
+        aria-labelledby="filters-title"
+      >
+        <div class="panel-heading">
+          <h2 class="panel-heading__title" id="filters-title">Filters</h2>
+        </div>
+        <div class="controls" role="group" aria-label="Workout filters">
+          <div class="controls__row">
+            <input
+              class="controls__search"
+              type="search"
+              placeholder="Search workouts"
+              aria-label="Search workouts"
+            />
+            <select
+              class="controls__filter-type"
+              aria-label="Filter workouts by type"
+            >
+              <option value="all">All types</option>
+              <option value="running">Running</option>
+              <option value="cycling">Cycling</option>
+            </select>
+            <select class="controls__sort" aria-label="Sort workouts">
+              <option value="date-desc">Newest</option>
+              <option value="date-asc">Oldest</option>
+              <option value="distance-desc">Distance high</option>
+              <option value="distance-asc">Distance low</option>
+              <option value="duration-desc">Duration high</option>
+              <option value="duration-asc">Duration low</option>
+            </select>
+          </div>
+
+          <div class="controls__row">
+            <input
+              class="controls__date controls__date--from"
+              type="date"
+              aria-label="From date"
+            />
+            <input
+              class="controls__date controls__date--to"
+              type="date"
+              aria-label="To date"
+            />
+            <input
+              class="controls__distance controls__distance--min"
+              type="number"
+              min="0"
+              step="0.1"
+              placeholder="Min distance"
+              aria-label="Min distance"
+            />
+            <input
+              class="controls__distance controls__distance--max"
+              type="number"
+              min="0"
+              step="0.1"
+              placeholder="Max distance"
+              aria-label="Max distance"
+            />
+          </div>
+
+          <div class="controls__row controls__row--actions">
+            <button class="btn btn--units" type="button">Units: Metric</button>
+            <button class="btn btn--export" type="button">Export</button>
+            <label class="btn btn--import" for="import-file">Import</label>
+            <input
+              class="visually-hidden"
+              id="import-file"
+              type="file"
+              accept="application/json"
+            />
+            <button class="btn btn--clear" type="button">Clear</button>
+          </div>
+        </div>
+      </section>
+
+      <section
+        class="sidebar__section sidebar__section--stats"
+        aria-labelledby="stats-title"
+      >
+        <div class="panel-heading">
+          <h2 class="panel-heading__title" id="stats-title">Stats</h2>
+        </div>
+        <div class="stats" role="group" aria-label="Workout summary">
+          <div class="stats__row">
+            <div class="stat">
+              <div class="stat__label">Workouts</div>
+              <div class="stat__value" data-stat="count">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat__label">Total distance</div>
+              <div class="stat__value">
+                <span data-stat="distance">0</span>
+                <span class="stat__unit" data-unit="distance">km</span>
+              </div>
+            </div>
+            <div class="stat">
+              <div class="stat__label">Total time</div>
+              <div class="stat__value">
+                <span data-stat="duration">0</span>
+                <span class="stat__unit">min</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats__row">
+            <div class="stat">
+              <div class="stat__label">Avg speed</div>
+              <div class="stat__value">
+                <span data-stat="speed">--</span>
+                <span class="stat__unit" data-unit="speed">km/h</span>
+              </div>
+            </div>
+            <div class="stat">
+              <div class="stat__label">This week</div>
+              <div class="stat__value">
+                <span data-stat="week-count">0</span>
+                <span class="stat__unit">workouts</span>
+              </div>
+            </div>
+            <div class="stat">
+              <div class="stat__label">Week distance</div>
+              <div class="stat__value">
+                <span data-stat="week-distance">0</span>
+                <span class="stat__unit" data-unit="distance">km</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="workouts" aria-live="polite">
+        <form class="form hidden" aria-label="Workout form" data-mode="create">
+          <div class="form__row">
+            <label class="form__label">Type</label>
+            <select class="form__input form__input--type">
+              <option value="running">Running</option>
+              <option value="cycling">Cycling</option>
+            </select>
+          </div>
+
+          <div class="form__row">
+            <label class="form__label">Route distance</label>
+            <input
+              class="form__input form__input--distance"
+              type="number"
+              min="0"
+              step="0.1"
+              inputmode="decimal"
+              placeholder="Click map to measure"
+              readonly
+              aria-readonly="true"
+            />
+          </div>
+
+          <div class="form__row">
+            <label class="form__label">Duration</label>
+            <input
+              class="form__input form__input--duration"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              placeholder="min"
+            />
+          </div>
+
+          <div class="form__row">
+            <label class="form__label">Cadence</label>
+            <input
+              class="form__input form__input--cadence"
+              type="number"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              placeholder="step/min"
+            />
+          </div>
+
+          <div class="form__row form__row--hidden">
+            <label class="form__label">Elev gain</label>
+            <input
+              class="form__input form__input--elevation"
+              type="number"
+              step="1"
+              inputmode="numeric"
+              placeholder="meters"
+            />
+          </div>
+
+          <p class="form__route-hint" aria-live="polite">
+            Click the map to start a route. Add at least 2 points before
+            saving.
+          </p>
+
+          <div class="form__actions">
+            <div class="form__route-actions">
+              <button
+                class="form__route-btn form__route-btn--undo"
+                type="button"
+              >
+                Undo point
+              </button>
+              <button
+                class="form__route-btn form__route-btn--clear"
+                type="button"
+              >
+                Clear route
+              </button>
+            </div>
+
+            <div class="form__primary-actions">
+              <button class="form__submit" type="submit">Save workout</button>
+              <button class="form__cancel" type="button">Cancel</button>
+            </div>
+          </div>
+
+          <button class="form__btn" type="submit">Save workout</button>
+        </form>
+      </div>
+
+      <p class="workouts__empty hidden">
+        No workouts match the current filters, or you have not added any yet.
+        Click the map to add a workout.
+      </p>
+
+    </aside>
+
+    <main id="map" aria-label="Workout map"></main>
+  </body>
+</html>
